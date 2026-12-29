@@ -1,0 +1,200 @@
+<ion-content [fullscreen]="true">
+  <main class="deck-shell">
+    <header class="topbar">
+      <button class="brand" type="button" aria-label="Falood home">
+        <span class="brand-mark">F</span>
+        <span>falood</span>
+      </button>
+
+      <div class="mode-switch" aria-label="Food deck mode">
+        <button
+          type="button"
+          [class.active]="store.mode() === 'discover'"
+          (click)="setMode('discover')"
+        >
+          Discover
+        </button>
+        <button
+          type="button"
+          [class.active]="store.mode() === 'review'"
+          (click)="setMode('review')"
+        >
+          Review
+        </button>
+      </div>
+
+      <button class="profile-button" type="button" aria-label="Open profile">
+        <span>AM</span>
+      </button>
+    </header>
+
+    <section class="deck-stage" aria-live="polite">
+      @if (store.currentCard(); as current) {
+        <div class="card-stack">
+          @for (ranked of store.visibleCards(); track ranked.dish.id; let i = $index) {
+            <article
+              class="dish-card"
+              [class.active-card]="i === 0"
+              [style.z-index]="3 - i"
+              [style.transform]="i === 0 ? cardTransform() : 'translate3d(0, ' + (i * 9) + 'px, 0) scale(' + (1 - i * 0.035) + ')'"
+              (pointerdown)="i === 0 ? onPointerDown($event) : null"
+              (pointermove)="i === 0 ? onPointerMove($event) : null"
+              (pointerup)="i === 0 ? onPointerUp($event) : null"
+              (pointercancel)="i === 0 ? resetDrag() : null"
+            >
+              <img
+                [src]="ranked.dish.imageUrl"
+                [alt]="ranked.dish.name"
+                draggable="false"
+                loading="eager"
+              />
+              <div class="card-vignette"></div>
+
+              @if (i === 0) {
+                <div
+                  class="stamp stamp-right"
+                  [class.visible]="stampDirection() === 'right'"
+                  [style.opacity]="stampDirection() === 'right' ? stampOpacity() : 0"
+                >
+                  CRAVE
+                </div>
+                <div
+                  class="stamp stamp-left"
+                  [class.visible]="stampDirection() === 'left'"
+                  [style.opacity]="stampDirection() === 'left' ? stampOpacity() : 0"
+                >
+                  PASS
+                </div>
+                <div
+                  class="stamp stamp-up"
+                  [class.visible]="stampDirection() === 'up'"
+                  [style.opacity]="stampDirection() === 'up' ? stampOpacity() : 0"
+                >
+                  SAVE
+                </div>
+                <div
+                  class="stamp stamp-down"
+                  [class.visible]="stampDirection() === 'down'"
+                  [style.opacity]="stampDirection() === 'down' ? stampOpacity() : 0"
+                >
+                  NOT FOR ME
+                </div>
+              }
+
+              <div class="card-meta">
+                <div class="badges">
+                  <span class="distance-pill">{{ ranked.dish.distanceKm | number:'1.1-1' }} km</span>
+                  <span class="confidence" [attr.data-confidence]="ranked.dish.confidence">
+                    {{ ranked.dish.confidence }}
+                  </span>
+                  @if (ranked.dish.openStatus === 'open') {
+                    <span class="open-dot">Open</span>
+                  }
+                </div>
+                <h1>{{ ranked.dish.name }}</h1>
+                <p>{{ ranked.dish.restaurant }} · {{ ranked.dish.neighborhood }}</p>
+                <div class="dish-social">
+                  <span>{{ ranked.dish.reorderPercent }}% reorder</span>
+                  <span>{{ ranked.dish.microTags[0] }}</span>
+                  <span>{{ ranked.dish.microTags[1] }}</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (microTagVisible()) {
+          <div class="micro-tags" aria-label="Review micro-tags">
+            @for (tag of current.dish.microTags; track tag) {
+              <button type="button">{{ tag }}</button>
+            }
+            <div class="micro-progress"></div>
+          </div>
+        }
+      } @else {
+        <div class="empty-state">
+          <span>That is the deck for now.</span>
+          <button type="button" (click)="store.expandRadius()">Expand radius (+2 km)</button>
+        </div>
+      }
+    </section>
+
+    <nav class="action-bar" aria-label="Swipe actions">
+      <button class="action undo" type="button" (click)="undo()" [disabled]="store.undoHistory().length === 0">
+        <span aria-hidden="true">↶</span>
+        <small>Undo</small>
+      </button>
+      <button class="action skip" type="button" (click)="performSwipe('left')">
+        <span aria-hidden="true">×</span>
+        <small>Skip</small>
+      </button>
+      <button class="action save" type="button" (click)="performSwipe('up')">
+        <span aria-hidden="true">＋</span>
+        <small>Save</small>
+      </button>
+      <button class="action crave" type="button" (click)="performSwipe('right')">
+        <span aria-hidden="true">♥</span>
+        <small>Crave</small>
+      </button>
+      <button class="action not-relevant" type="button" (click)="performSwipe('down')">
+        <span aria-hidden="true">↓</span>
+        <small>Not for me</small>
+      </button>
+    </nav>
+  </main>
+
+  @if (detailsOpen()) {
+    <button class="sheet-backdrop" type="button" aria-label="Close dish details" (click)="closeDetails()"></button>
+    @if (store.currentCard(); as current) {
+      <section class="details-sheet" role="dialog" aria-modal="true" aria-label="Dish details">
+        <div class="sheet-grip"></div>
+        <div class="sheet-heading">
+          <div>
+            <span class="confidence" [attr.data-confidence]="current.dish.confidence">
+              {{ current.dish.confidence }}
+            </span>
+            <h2>{{ current.dish.name }}</h2>
+            <p>{{ current.dish.restaurant }} · {{ current.dish.neighborhood }}</p>
+          </div>
+          <button type="button" (click)="closeDetails()" aria-label="Close">×</button>
+        </div>
+        <div class="details-grid">
+          <div><strong>{{ current.dish.reorderPercent }}%</strong><span>reorder</span></div>
+          <div><strong>{{ current.dish.distanceKm | number:'1.1-1' }} km</strong><span>away</span></div>
+          <div><strong>{{ current.dish.openStatus }}</strong><span>now</span></div>
+        </div>
+        <div class="detail-actions">
+          <button type="button">Directions</button>
+          <button type="button">Share</button>
+        </div>
+      </section>
+    }
+  }
+
+  @if (store.showRecap()) {
+    <section class="recap-card" role="dialog" aria-modal="true" aria-label="Top cravings this session">
+      <span class="recap-kicker">Top 3 cravings this session</span>
+      @if (store.sessionCravings().length > 0) {
+        <div class="recap-list">
+          @for (dish of store.sessionCravings(); track dish.id; let i = $index) {
+            <div>
+              <span>{{ i + 1 }}</span>
+              <strong>{{ dish.name }}</strong>
+              <small>{{ dish.restaurant }}</small>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="recap-empty">
+          <strong>Nothing caught fire yet.</strong>
+          <button type="button" (click)="store.expandRadius()">Expand radius (+2 km)</button>
+          <button type="button" (click)="store.expandRadius()">Relax filters</button>
+        </div>
+      }
+      <div class="recap-actions">
+        <button type="button" (click)="store.dismissRecap()">Keep Swiping · Next 12</button>
+        <button type="button" (click)="store.dismissRecap()">Share to Group Chat</button>
+      </div>
+    </section>
+  }
+</ion-content>

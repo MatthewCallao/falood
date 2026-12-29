@@ -1,0 +1,44 @@
+:root {
+  --canvas: #faf6f0;
+  --surface: #fffdf9;
+  --subtle: #f2ece3;
+  --hairline: #e6dfd5;
+  --espresso: #1f1b16;
+  --coral: #f06247;
+  --emerald: #1cb87e;
+  --amber: #f5a623;
+  --lime: #d8f29b;
+  --slate: #7a746c;
+
+  --ion-background-color: var(--canvas);
+  --ion-text-color: var(--espresso);
+  --ion-card-background: var(--surface);
+  --ion-toolbar-background: var(--surface);
+  --ion-item-background: var(--surface);
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: var(--espresso);
+  background: var(--canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+ion-app,
+app-root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--espresso);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}

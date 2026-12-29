@@ -18,6 +18,10 @@ export interface Dish {
   publicPasses: number;
   discoverAffinity: number;
   dietaryTags: readonly string[];
+  venuePlaceId?: string;
+  source?: 'curated' | 'user';
+  pricePhp?: number;
+  priceTier?: 1 | 2 | 3 | 4;
 }
 
 export type SwipeDirection = 'left' | 'right' | 'up' | 'down';

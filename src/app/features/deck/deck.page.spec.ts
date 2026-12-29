@@ -83,8 +83,36 @@ describe('DeckPage & Slice 4 UI', () => {
     expect(undoBtn.disabled).toBeTrue();
   });
 
-  it('shows micro-tag bar after review swipe and attaches tags to queued swipeEventId', () => {
+  it('shows mode cues and renders micro-tag bar only after left/right swipes in review mode', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.mode-hint')?.textContent?.trim()).toBe('Discovering for your taste');
+    expect(host.querySelector('.btn-crave small')?.textContent?.trim()).toBe('Crave');
+    expect(host.querySelector('.btn-skip small')?.textContent?.trim()).toBe('Skip');
+
+    // Discover right swipe never opens micro-tag bar
+    const discoverCandidate = store.activeCard()!.candidate;
+    page.onCardSwiped({ direction: 'right', candidate: discoverCandidate });
+    fixture.detectChanges();
+    expect(page.activeMicroTag()).toBeNull();
+
     page.setMode('review');
+    fixture.detectChanges();
+    expect(host.querySelector('.mode-hint')?.textContent?.trim()).toBe('Reviewing · affects public score');
+    expect(host.querySelector('.btn-crave small')?.textContent?.trim()).toBe('Reorder');
+    expect(host.querySelector('.btn-skip small')?.textContent?.trim()).toBe('Pass');
+
+    // Review up/down never opens micro-tag bar
+    page.onCardSwiped({ direction: 'up', candidate: store.activeCard()!.candidate });
+    fixture.detectChanges();
+    expect(page.activeMicroTag()).toBeNull();
+
+    // Review left opens micro-tag bar
+    page.onCardSwiped({ direction: 'left', candidate: store.activeCard()!.candidate });
+    fixture.detectChanges();
+    expect(page.activeMicroTag()?.direction).toBe('left');
+    expect(host.querySelector('app-micro-tag-bar')).not.toBeNull();
+
+    // Review right opens micro-tag bar and attaches tags to queued swipeEventId
     const candidate = store.activeCard()!.candidate;
     page.onCardSwiped({ direction: 'right', candidate });
     fixture.detectChanges();
@@ -132,7 +160,11 @@ describe('DeckPage & Slice 4 UI', () => {
   it('seeds 20 Mandaue dishes with matching score summaries and fallback dishes beyond 2 km and 6 km', async () => {
     const { MOCK_DISHES, MOCK_DISH_SCORES } = await import('../../core/data/mock-dishes');
     expect(MOCK_DISHES.length).toBe(20);
-    expect(MOCK_DISHES.every((d) => d.imageAspectRatio === '4:5' && d.source === 'curated' && !!d.venuePlaceId)).toBeTrue();
+    expect(MOCK_DISHES.every((d) => d.imageAspectRatio === '4:5' && d.source === 'curated' && !!d.venueName)).toBeTrue();
+    const unlisted = MOCK_DISHES.filter((d) => !d.venuePlaceId);
+    expect(unlisted.length).toBeGreaterThanOrEqual(2);
+    expect(unlisted.every((d) => d.needsPlaceIdResolution === true && !!d.areaHint)).toBeTrue();
+    expect(MOCK_DISHES.some((d) => d.distanceKm > 2 && d.distanceKm <= 6)).toBeTrue();
     expect(MOCK_DISHES.some((d) => d.distanceKm > 6)).toBeTrue();
     expect(MOCK_DISHES.every((d) => Boolean(MOCK_DISH_SCORES[d.id]))).toBeTrue();
     const badges = new Set(MOCK_DISHES.map((d) => MOCK_DISH_SCORES[d.id].badge));
@@ -162,13 +194,15 @@ describe('DeckPage & Slice 4 UI', () => {
     expect(recap.shareFeedback()).not.toBeNull();
   });
 
-  it('emits expand and relax actions from EmptyDeckComponent and relaxes store filters', async () => {
+  it('emits expand, add spot, and relax actions from EmptyDeckComponent and relaxes store filters', async () => {
     const { EmptyDeckComponent } = await import('./components/empty-deck.component');
     const emptyFixture = TestBed.createComponent(EmptyDeckComponent);
     const empty = emptyFixture.componentInstance;
     const expanded = jasmine.createSpy('expanded');
+    const addSpot = jasmine.createSpy('addSpot');
     const relaxed = jasmine.createSpy('relaxed');
     empty.expandRequested.subscribe(expanded);
+    empty.addSpotRequested.subscribe(addSpot);
     empty.relaxRequested.subscribe(relaxed);
     emptyFixture.detectChanges();
 
@@ -177,8 +211,15 @@ describe('DeckPage & Slice 4 UI', () => {
     );
     buttons[0].click();
     buttons[1].click();
+    buttons[2].click();
     expect(expanded).toHaveBeenCalledTimes(1);
+    expect(addSpot).toHaveBeenCalledTimes(1);
     expect(relaxed).toHaveBeenCalledTimes(1);
+
+    page.onOpenAddSpot();
+    expect(page.addDishModalOpen()).toBeTrue();
+    expect(page.addDishVenue().createVenueMode).toBeTrue();
+    expect(page.addDishVenue().venuePlaceId).toBeUndefined();
 
     const beforeCount = store.rankedDeck().length;
     store.expandRadius(2);
@@ -188,5 +229,33 @@ describe('DeckPage & Slice 4 UI', () => {
     expect(store.profile().blockedDietaryTags.length).toBe(0);
     expect(store.profile().maxPriceTier).toBe(4);
     expect(store.profile().maxDistanceKm).toBeGreaterThanOrEqual(12);
+  });
+
+  it('enqueues unlisted venue + dish submission without venuePlaceId and flags needsPlaceIdResolution', () => {
+    const addFixture = TestBed.createComponent(AddDishModalComponent);
+    addFixture.componentRef.setInput('createVenueMode', true);
+    addFixture.detectChanges();
+
+    const comp = addFixture.componentInstance;
+    expect(comp.isNewVenue()).toBeTrue();
+    comp.dishName.set('Ube Soft Serve');
+    expect(comp.canSubmit()).toBeFalse();
+
+    comp.venueNameInput.set('Kiosk 12 Creamery');
+    comp.areaHintInput.set('New Mall West Wing, 2F');
+    expect(comp.canSubmit()).toBeTrue();
+    comp.submit();
+
+    const item = queue.items().find((entry) => entry.kind === 'submission');
+    expect(item).toBeDefined();
+    if (item?.kind === 'submission') {
+      expect(item.idempotencyKey).toBe(item.payload.submissionEventId);
+      expect(item.payload.venuePlaceId).toBeUndefined();
+      expect(item.payload.venueName).toBe('Kiosk 12 Creamery');
+      expect(item.payload.areaHint).toBe('New Mall West Wing, 2F');
+      expect(item.payload.needsPlaceIdResolution).toBeTrue();
+      expect(item.payload.rawDishName).toBe('Ube Soft Serve');
+      expect(item.payload.source).toBe('user');
+    }
   });
 });

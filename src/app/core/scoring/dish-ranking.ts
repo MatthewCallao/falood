@@ -27,7 +27,10 @@ export interface DishCandidate {
   readonly sponsoredBoost?: number;
   readonly imageUrl?: string;
   readonly reorderPercent?: number;
-  readonly venuePlaceId: string;
+  readonly venuePlaceId?: string;
+  readonly venueName?: string;
+  readonly areaHint?: string;
+  readonly needsPlaceIdResolution?: boolean;
   readonly source: 'curated' | 'user';
 }
 

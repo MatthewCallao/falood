@@ -19,6 +19,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.89,
     dietaryTags: [],
     venuePlaceId: 'place-mandaue-as-fortuna-grill',
+    venueName: 'A.S. Fortuna Grill House',
+    areaHint: 'A.S. Fortuna St, Ground Level',
     source: 'curated',
     pricePhp: 285,
     priceTier: 2
@@ -40,6 +42,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.84,
     dietaryTags: ['gluten-free'],
     venuePlaceId: 'place-mandaue-kusina-centro',
+    venueName: 'Kusina sa Centro',
+    areaHint: 'Near Mandaue City Plaza',
     source: 'curated',
     pricePhp: 460,
     priceTier: 3
@@ -61,6 +65,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.81,
     dietaryTags: ['vegetarian'],
     venuePlaceId: 'place-mandaue-tipolo-brunch',
+    venueName: 'Tipolo Brunch Bar',
+    areaHint: 'Lopez Jaena St, Tipolo',
     source: 'curated',
     pricePhp: 310,
     priceTier: 2
@@ -82,6 +88,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.77,
     dietaryTags: ['halal'],
     venuePlaceId: 'place-mandaue-subangdaku-roast',
+    venueName: 'Subangdaku Roast Yard',
+    areaHint: 'M.C. Briones Hwy, Subangdaku',
     source: 'curated',
     pricePhp: 195,
     priceTier: 1
@@ -103,6 +111,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.92,
     dietaryTags: ['gluten-free'],
     venuePlaceId: 'place-mandaue-alang-roasters',
+    venueName: 'Alang-Alang Roasters',
+    areaHint: 'Alang-Alang Main Rd',
     source: 'curated',
     pricePhp: 520,
     priceTier: 3
@@ -124,6 +134,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.78,
     dietaryTags: ['vegetarian'],
     venuePlaceId: 'place-mandaue-banilad-fork',
+    venueName: 'Banilad Fork & Oven',
+    areaHint: 'BTC Strip, Banilad border',
     source: 'curated',
     pricePhp: 365,
     priceTier: 2
@@ -145,6 +157,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.86,
     dietaryTags: [],
     venuePlaceId: 'place-mandaue-yoru-noodle',
+    venueName: 'Yoru Noodle Lab',
+    areaHint: 'A.S. Fortuna Courtyard',
     source: 'curated',
     pricePhp: 390,
     priceTier: 2
@@ -166,6 +180,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.68,
     dietaryTags: ['pescatarian', 'gluten-free'],
     venuePlaceId: 'place-mandaue-jcentre-table',
+    venueName: 'J Centre Table',
+    areaHint: 'J Centre Mall, Level 2',
     source: 'curated',
     pricePhp: 440,
     priceTier: 3
@@ -187,6 +203,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.74,
     dietaryTags: ['vegetarian'],
     venuePlaceId: 'place-mandaue-morning-press',
+    venueName: 'Morning Press Cafe',
+    areaHint: 'Guizo Commercial Arcade',
     source: 'curated',
     pricePhp: 265,
     priceTier: 2
@@ -208,6 +226,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.79,
     dietaryTags: ['vegetarian', 'gluten-free'],
     venuePlaceId: 'place-mandaue-oakridge-garden',
+    venueName: 'Oakridge Garden Kitchen',
+    areaHint: 'Oakridge Business Park, 1F',
     source: 'curated',
     pricePhp: 410,
     priceTier: 3
@@ -229,6 +249,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.72,
     dietaryTags: ['pescatarian', 'gluten-free'],
     venuePlaceId: 'place-mandaue-sugbo-bay',
+    venueName: 'Sugbo Bay Catch',
+    areaHint: 'Ibabao Market Lane',
     source: 'curated',
     pricePhp: 295,
     priceTier: 2
@@ -250,6 +272,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.8,
     dietaryTags: [],
     venuePlaceId: 'place-mandaue-katsu-lane',
+    venueName: 'Katsu Lane Mandaue',
+    areaHint: 'Maguikay Town Strip',
     source: 'curated',
     pricePhp: 325,
     priceTier: 2
@@ -271,6 +295,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.85,
     dietaryTags: [],
     venuePlaceId: 'place-mandaue-lola-turing',
+    venueName: 'Lola Turing Kitchen',
+    areaHint: 'Casuntingan Rd',
     source: 'curated',
     pricePhp: 680,
     priceTier: 4
@@ -292,6 +318,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.69,
     dietaryTags: ['pescatarian'],
     venuePlaceId: 'place-mandaue-sora-noodle',
+    venueName: 'Sora Noodle Bar',
+    areaHint: 'Cabancalan Corner Arcade',
     source: 'curated',
     pricePhp: 355,
     priceTier: 2
@@ -313,6 +341,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.83,
     dietaryTags: ['halal'],
     venuePlaceId: 'place-mandaue-hanok-parkmall',
+    venueName: 'Hanok Street Eats',
+    areaHint: 'Parkmall West Wing, 1F',
     source: 'curated',
     pricePhp: 340,
     priceTier: 2
@@ -333,7 +363,9 @@ export const MOCK_DISHES: readonly Dish[] = [
     publicPasses: 11,
     discoverAffinity: 0.71,
     dietaryTags: ['vegan', 'vegetarian', 'gluten-free'],
-    venuePlaceId: 'place-mandaue-green-leaf',
+    venueName: 'Green Leaf Cantina',
+    areaHint: 'New Mall Food Hall, 2F, Pagsabungan',
+    needsPlaceIdResolution: true,
     source: 'curated',
     pricePhp: 235,
     priceTier: 1
@@ -355,6 +387,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.76,
     dietaryTags: ['pescatarian', 'gluten-free'],
     venuePlaceId: 'place-mandaue-paknaan-shack',
+    venueName: 'Paknaan Seafood Shack',
+    areaHint: 'Paknaan Coastal Rd',
     source: 'curated',
     pricePhp: 380,
     priceTier: 2
@@ -376,6 +410,8 @@ export const MOCK_DISHES: readonly Dish[] = [
     discoverAffinity: 0.87,
     dietaryTags: ['vegetarian'],
     venuePlaceId: 'place-mandaue-tita-belen',
+    venueName: 'Tita Belen Sweets',
+    areaHint: 'Canduman Public Market Row',
     source: 'curated',
     pricePhp: 175,
     priceTier: 1
@@ -396,7 +432,9 @@ export const MOCK_DISHES: readonly Dish[] = [
     publicPasses: 24,
     discoverAffinity: 0.75,
     dietaryTags: [],
-    venuePlaceId: 'place-mandaue-norkis-market',
+    venueName: 'Norkis Night Market',
+    areaHint: 'Looc Pop-Up Grounds, Stall 8',
+    needsPlaceIdResolution: true,
     source: 'curated',
     pricePhp: 140,
     priceTier: 1
@@ -417,7 +455,9 @@ export const MOCK_DISHES: readonly Dish[] = [
     publicPasses: 17,
     discoverAffinity: 0.73,
     dietaryTags: ['pescatarian', 'gluten-free'],
-    venuePlaceId: 'place-mandaue-nra-kitchen',
+    venueName: 'North Reclamation Kitchen',
+    areaHint: 'NRA East Wing Food Court, 3F',
+    needsPlaceIdResolution: true,
     source: 'curated',
     pricePhp: 540,
     priceTier: 3

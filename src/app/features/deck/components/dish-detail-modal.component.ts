@@ -17,8 +17,8 @@ import { RankedDishCandidate } from '../../../core/scoring/dish-ranking';
     <ion-modal
       class="falood-sheet-modal"
       [isOpen]="isOpen()"
-      [breakpoints]="[0, 0.62, 0.85]"
-      [initialBreakpoint]="0.62"
+      [breakpoints]="[0, 0.72, 0.9]"
+      [initialBreakpoint]="0.72"
       (didDismiss)="closed.emit()"
     >
       <ng-template>
@@ -115,7 +115,7 @@ export class DishDetailModalComponent {
 
   readonly closed = output<void>();
   readonly addDishRequested = output<{
-    readonly venuePlaceId: string;
+    readonly venuePlaceId?: string;
     readonly venueName: string;
   }>();
 
@@ -153,8 +153,8 @@ export class DishDetailModalComponent {
   onAddMissingDish(item: RankedDishCandidate): void {
     this.feedback.set(null);
     this.addDishRequested.emit({
-      venuePlaceId: item.candidate.venuePlaceId,
-      venueName: item.candidate.restaurant
+      ...(item.candidate.venuePlaceId ? { venuePlaceId: item.candidate.venuePlaceId } : {}),
+      venueName: item.candidate.venueName ?? item.candidate.restaurant
     });
   }
 }

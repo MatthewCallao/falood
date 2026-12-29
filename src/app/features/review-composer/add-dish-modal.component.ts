@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -39,16 +40,21 @@ function createSubmissionId(): string {
     <ion-modal
       class="falood-sheet-modal"
       [isOpen]="isOpen()"
-      [breakpoints]="[0, 0.88, 0.96]"
-      [initialBreakpoint]="0.88"
+      [breakpoints]="[0, 0.9, 0.96]"
+      [initialBreakpoint]="0.9"
       (didDismiss)="handleDismiss()"
     >
       <ng-template>
-        <section class="sheet-body add-dish-body" aria-label="Add missing dish">
+        <section
+          class="sheet-body add-dish-body"
+          [attr.aria-label]="isNewVenue() ? 'Add new spot and dish' : 'Add missing dish'"
+        >
           <div class="sheet-header">
             <div>
-              <span class="add-dish-kicker">{{ venueName() || 'Venue submission' }}</span>
-              <h2>Add missing dish</h2>
+              <span class="add-dish-kicker">
+                {{ isNewVenue() ? 'Unlisted spot · no map pin required' : venueName() || 'Venue submission' }}
+              </span>
+              <h2>{{ isNewVenue() ? 'Add spot & dish' : 'Add missing dish' }}</h2>
             </div>
             <button
               class="sheet-close-btn"
@@ -78,6 +84,33 @@ function createSubmissionId(): string {
                 </div>
               }
             </label>
+
+            @if (isNewVenue()) {
+              <div class="field-group">
+                <label for="new-venue-name">Spot / restaurant name</label>
+                <input
+                  id="new-venue-name"
+                  name="venueName"
+                  type="text"
+                  required
+                  placeholder="e.g. Matcha Corner Stall"
+                  [ngModel]="venueNameInput()"
+                  (ngModelChange)="venueNameInput.set($event)"
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="venue-area-hint">Mall or area hint (optional)</label>
+                <input
+                  id="venue-area-hint"
+                  name="areaHint"
+                  type="text"
+                  placeholder="e.g. North Wing Food Hall, 2F"
+                  [ngModel]="areaHintInput()"
+                  (ngModelChange)="areaHintInput.set($event)"
+                />
+              </div>
+            }
 
             <div class="field-group">
               <label for="raw-dish-name">Dish name</label>
@@ -132,11 +165,11 @@ function createSubmissionId(): string {
                 Cancel
               </button>
               <button
-                class="sheet-btn sheet-btn-primary"
+                class="sheet-btn sheet-btn-vermilion"
                 type="submit"
                 [disabled]="!canSubmit()"
               >
-                Submit dish
+                {{ isNewVenue() ? 'Submit spot & dish' : 'Submit dish' }}
               </button>
             </div>
           </form>
@@ -150,19 +183,46 @@ export class AddDishModalComponent {
   private readonly haptics = inject(HapticsService);
 
   readonly isOpen = input<boolean>(false);
-  readonly venuePlaceId = input.required<string>();
+  readonly venuePlaceId = input<string | undefined>(undefined);
   readonly venueName = input<string>('');
+  readonly areaHint = input<string>('');
+  readonly createVenueMode = input<boolean>(false);
 
   readonly closed = output<void>();
   readonly submitted = output<OutboxDishSubmissionPayload>();
 
   readonly dietaryOptions = DIETARY_OPTIONS;
+  readonly venueNameInput = signal('');
+  readonly areaHintInput = signal('');
   readonly dishName = signal('');
   readonly priceInput = signal<string | number | null>(null);
   readonly selectedDietary = signal<readonly string[]>([]);
   readonly photoPreviewUrl = signal<string | null>(null);
 
-  readonly canSubmit = computed(() => this.dishName().trim().length >= 2);
+  readonly isNewVenue = computed(
+    () => this.createVenueMode() || !this.venuePlaceId()?.trim()
+  );
+
+  readonly resolvedVenueName = computed(() =>
+    this.isNewVenue() ? this.venueNameInput().trim() : this.venueName().trim()
+  );
+
+  readonly canSubmit = computed(() => {
+    const dishOk = this.dishName().trim().length >= 2;
+    if (!dishOk) {
+      return false;
+    }
+    return this.isNewVenue() ? this.venueNameInput().trim().length >= 2 : true;
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.isOpen()) {
+        this.venueNameInput.set(this.isNewVenue() ? this.venueName() : '');
+        this.areaHintInput.set(this.areaHint());
+      }
+    });
+  }
 
   onPhotoSelected(event: Event): void {
     const inputEl = event.target as HTMLInputElement | null;
@@ -190,9 +250,17 @@ export class AddDishModalComponent {
 
   submit(): void {
     const rawDishName = this.dishName().trim();
+    const trimmedVenueName = this.resolvedVenueName();
     if (rawDishName.length < 2) {
       return;
     }
+    if (this.isNewVenue() && trimmedVenueName.length < 2) {
+      return;
+    }
+
+    const placeId = this.venuePlaceId()?.trim();
+    const trimmedAreaHint = this.areaHintInput().trim();
+    const needsPlaceIdResolution = !placeId;
 
     const parsedPrice = Number(this.priceInput());
     const hasValidPrice =
@@ -203,7 +271,10 @@ export class AddDishModalComponent {
 
     const payload: OutboxDishSubmissionPayload = {
       submissionEventId: createSubmissionId(),
-      venuePlaceId: this.venuePlaceId(),
+      ...(placeId ? { venuePlaceId: placeId } : {}),
+      venueName: trimmedVenueName || 'Unlisted spot',
+      ...(trimmedAreaHint ? { areaHint: trimmedAreaHint } : {}),
+      ...(needsPlaceIdResolution ? { needsPlaceIdResolution: true } : {}),
       rawDishName,
       ...(hasValidPrice ? { pricePhp: parsedPrice } : {}),
       ...(this.selectedDietary().length > 0
@@ -225,6 +296,8 @@ export class AddDishModalComponent {
   }
 
   private resetForm(): void {
+    this.venueNameInput.set('');
+    this.areaHintInput.set('');
     this.dishName.set('');
     this.priceInput.set(null);
     this.selectedDietary.set([]);

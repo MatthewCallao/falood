@@ -67,8 +67,10 @@ function mapMockDishesToCandidates(): readonly DishCandidate[] {
     isOpenNow: dish.openStatus === 'open',
     imageUrl: dish.imageUrl,
     reorderPercent: dish.reorderPercent,
-    venuePlaceId:
-      dish.venuePlaceId ?? `place-${dish.restaurant.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    venuePlaceId: dish.venuePlaceId,
+    venueName: dish.venueName ?? dish.restaurant,
+    areaHint: dish.areaHint,
+    needsPlaceIdResolution: dish.needsPlaceIdResolution,
     source: dish.source ?? 'curated'
   }));
 }

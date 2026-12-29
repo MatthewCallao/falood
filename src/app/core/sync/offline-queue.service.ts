@@ -20,7 +20,10 @@ export interface OutboxSwipePayload {
 
 export interface OutboxDishSubmissionPayload {
   readonly submissionEventId: string;
-  readonly venuePlaceId: string;
+  readonly venuePlaceId?: string;
+  readonly venueName: string;
+  readonly areaHint?: string;
+  readonly needsPlaceIdResolution?: boolean;
   readonly rawDishName: string;
   readonly pricePhp?: number;
   readonly dietaryTags?: readonly string[];

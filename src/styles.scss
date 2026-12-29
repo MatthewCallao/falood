@@ -123,17 +123,17 @@ input:focus-visible {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(62% 48% at 18% 8%, rgba(255, 77, 45, 0.14) 0%, transparent 66%),
-    radial-gradient(52% 42% at 88% 14%, rgba(240, 156, 8, 0.13) 0%, transparent 64%),
-    radial-gradient(54% 48% at 50% 98%, rgba(255, 77, 45, 0.08) 0%, transparent 68%);
-  transition: background 480ms ease;
+    radial-gradient(66% 52% at 16% 6%, rgba(255, 77, 45, 0.22) 0%, transparent 66%),
+    radial-gradient(54% 44% at 88% 12%, rgba(240, 156, 8, 0.16) 0%, transparent 64%),
+    radial-gradient(60% 50% at 50% 98%, rgba(255, 77, 45, 0.12) 0%, transparent 68%);
+  transition: background 420ms ease;
 }
 
 .ambient-aura.review-aura {
   background:
-    radial-gradient(60% 48% at 18% 8%, rgba(0, 168, 112, 0.15) 0%, transparent 66%),
-    radial-gradient(50% 42% at 88% 14%, rgba(44, 37, 48, 0.09) 0%, transparent 64%),
-    radial-gradient(52% 48% at 50% 98%, rgba(0, 168, 112, 0.09) 0%, transparent 68%);
+    radial-gradient(66% 52% at 16% 6%, rgba(0, 168, 112, 0.24) 0%, transparent 66%),
+    radial-gradient(56% 46% at 88% 14%, rgba(111, 168, 138, 0.2) 0%, transparent 64%),
+    radial-gradient(60% 50% at 50% 98%, rgba(0, 168, 112, 0.13) 0%, transparent 68%);
 }
 
 /* Main App Layout (mobile single-column -> desktop 2-column editorial rail) */
@@ -157,7 +157,7 @@ input:focus-visible {
   max-width: 480px;
   margin: 0 auto;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
   overflow: hidden;
@@ -208,6 +208,22 @@ input:focus-visible {
   padding-left: calc(16px + env(safe-area-inset-left));
   padding-right: calc(16px + env(safe-area-inset-right));
   min-width: 0;
+}
+
+.mode-hint {
+  margin: 0 0 2px;
+  padding: 0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: #b43e25;
+  line-height: 1.25;
+  transition: color 300ms ease;
+}
+
+.mode-hint.is-review {
+  color: #007d53;
 }
 
 ion-segment.mode-toggle {
@@ -715,6 +731,13 @@ app-swipe-deck {
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
+.btn-crave.is-review {
+  background: linear-gradient(155deg, #16c489 0%, var(--basil) 52%, #008256 100%);
+  box-shadow:
+    0 16px 30px -10px rgba(0, 168, 112, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
 .btn-crave small {
   color: rgba(255, 255, 255, 0.94);
   font-weight: 800;
@@ -729,14 +752,15 @@ ion-modal.falood-sheet-modal {
 
 .sheet-body {
   padding:
-    22px
+    20px
     calc(22px + env(safe-area-inset-right))
-    calc(26px + env(safe-area-inset-bottom))
+    calc(32px + env(safe-area-inset-bottom))
     calc(22px + env(safe-area-inset-left));
   background: var(--surface);
   color: var(--espresso);
   height: 100%;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .sheet-header {
@@ -815,7 +839,7 @@ ion-modal.falood-sheet-modal {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin: 18px 0 14px;
+  margin: 14px 0 12px;
 }
 
 .metric-cell {
@@ -844,7 +868,7 @@ ion-modal.falood-sheet-modal {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .meta-tag,

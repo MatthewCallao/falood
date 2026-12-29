@@ -17,7 +17,7 @@ import {
       </span>
       <h2>You cleared the deck.</h2>
       <p>
-        No more dishes inside {{ maxDistanceKm() }} km right now. Expand your radius to surface more nearby spots or relax your filters.
+        No more dishes inside {{ maxDistanceKm() }} km right now. Expand your radius, add an unlisted spot here, or relax your filters.
       </p>
       <div class="empty-actions-stack">
         <button
@@ -26,6 +26,13 @@ import {
           (click)="expandRequested.emit()"
         >
           Expand radius (+2 km)
+        </button>
+        <button
+          class="sheet-btn sheet-btn-primary"
+          type="button"
+          (click)="addSpotRequested.emit()"
+        >
+          Add spot here
         </button>
         <button
           class="sheet-btn sheet-btn-secondary"
@@ -42,5 +49,6 @@ export class EmptyDeckComponent {
   readonly maxDistanceKm = input<number>(6);
 
   readonly expandRequested = output<void>();
+  readonly addSpotRequested = output<void>();
   readonly relaxRequested = output<void>();
 }

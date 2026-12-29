@@ -19,6 +19,9 @@ export interface Dish {
   discoverAffinity: number;
   dietaryTags: readonly string[];
   venuePlaceId?: string;
+  venueName?: string;
+  areaHint?: string;
+  needsPlaceIdResolution?: boolean;
   source?: 'curated' | 'user';
   pricePhp?: number;
   priceTier?: 1 | 2 | 3 | 4;

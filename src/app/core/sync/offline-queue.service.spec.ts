@@ -78,6 +78,7 @@ describe('OfflineQueueService (Slice 3)', () => {
     const submissionPayload = {
       submissionEventId: 'submission-uuid-1',
       venuePlaceId: 'place-ramen-house',
+      venueName: 'Ramen House',
       rawDishName: 'Tantanmen Ramen',
       pricePhp: 420,
       dietaryTags: ['spicy'],
@@ -106,7 +107,9 @@ describe('OfflineQueueService (Slice 3)', () => {
     });
     service.enqueueSubmission({
       submissionEventId: 'sub-fail',
-      venuePlaceId: 'place-1',
+      venueName: 'New Mall Food Hall Stall',
+      areaHint: 'North Wing 2F',
+      needsPlaceIdResolution: true,
       rawDishName: 'Sisig Rice',
       source: 'user',
       createdAt: '2026-12-28T22:01:00.000Z'

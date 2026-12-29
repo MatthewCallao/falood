@@ -182,6 +182,14 @@ const SESSION_TARGET = 12;
             </div>
           </header>
 
+          <p
+            class="mode-hint"
+            [class.is-review]="store.mode() === 'review'"
+            aria-live="polite"
+          >
+            {{ store.mode() === 'review' ? 'Reviewing · affects public score' : 'Discovering for your taste' }}
+          </p>
+
           <section class="deck-stage-wrap">
             @if (!store.isEmpty()) {
               <app-swipe-deck
@@ -194,6 +202,7 @@ const SESSION_TARGET = 12;
               <app-empty-deck
                 [maxDistanceKm]="store.profile().maxDistanceKm"
                 (expandRequested)="onExpandRadius()"
+                (addSpotRequested)="onOpenAddSpot()"
                 (relaxRequested)="onRelaxFilters()"
               />
             }
@@ -229,26 +238,27 @@ const SESSION_TARGET = 12;
               type="button"
               [disabled]="store.isEmpty()"
               (click)="onActionButton('left')"
-              aria-label="Skip dish"
+              [attr.aria-label]="store.mode() === 'review' ? 'Pass dish' : 'Skip dish'"
             >
               <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 6 6 18"/>
                 <path d="m6 6 12 12"/>
               </svg>
-              <small>Skip</small>
+              <small>{{ store.mode() === 'review' ? 'Pass' : 'Skip' }}</small>
             </button>
 
             <button
               class="squircle-btn squircle-btn-lg btn-crave"
+              [class.is-review]="store.mode() === 'review'"
               type="button"
               [disabled]="store.isEmpty()"
               (click)="onActionButton('right')"
-              aria-label="Crave dish"
+              [attr.aria-label]="store.mode() === 'review' ? 'Reorder dish' : 'Crave dish'"
             >
               <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
               </svg>
-              <small>Crave</small>
+              <small>{{ store.mode() === 'review' ? 'Reorder' : 'Crave' }}</small>
             </button>
 
             <button
@@ -379,6 +389,7 @@ const SESSION_TARGET = 12;
         [isOpen]="addDishModalOpen()"
         [venuePlaceId]="addDishVenue().venuePlaceId"
         [venueName]="addDishVenue().venueName"
+        [createVenueMode]="addDishVenue().createVenueMode"
         (closed)="addDishModalOpen.set(false)"
         (submitted)="onDishSubmitted($event)"
       />
@@ -400,9 +411,14 @@ export class DeckPage implements OnInit {
   readonly profileModalOpen = signal(false);
   readonly selectedEntry = signal<RankedDishCandidate | null>(null);
   readonly addDishModalOpen = signal(false);
-  readonly addDishVenue = signal<{ readonly venuePlaceId: string; readonly venueName: string }>({
-    venuePlaceId: '',
-    venueName: ''
+  readonly addDishVenue = signal<{
+    readonly venuePlaceId?: string;
+    readonly venueName: string;
+    readonly createVenueMode: boolean;
+  }>({
+    venuePlaceId: undefined,
+    venueName: '',
+    createVenueMode: false
   });
   readonly activeMicroTag = signal<ActiveMicroTagState | null>(null);
   readonly recapDismissed = signal(false);
@@ -525,15 +541,32 @@ export class DeckPage implements OnInit {
     this.activeMicroTag.set(null);
   }
 
-  onOpenAddDish(venue: { readonly venuePlaceId: string; readonly venueName: string }): void {
+  onOpenAddDish(venue: { readonly venuePlaceId?: string; readonly venueName: string }): void {
     this.detailModalOpen.set(false);
-    this.addDishVenue.set(venue);
+    this.addDishVenue.set({
+      venuePlaceId: venue.venuePlaceId,
+      venueName: venue.venueName,
+      createVenueMode: !venue.venuePlaceId
+    });
+    this.addDishModalOpen.set(true);
+  }
+
+  onOpenAddSpot(): void {
+    this.detailModalOpen.set(false);
+    this.addDishVenue.set({
+      venuePlaceId: undefined,
+      venueName: '',
+      createVenueMode: true
+    });
     this.addDishModalOpen.set(true);
   }
 
   onDishSubmitted(payload: OutboxDishSubmissionPayload): void {
     this.addDishModalOpen.set(false);
-    this.showToast(`Queued "${payload.rawDishName}"`);
+    const label = payload.needsPlaceIdResolution
+      ? `Queued "${payload.rawDishName}" at ${payload.venueName}`
+      : `Queued "${payload.rawDishName}"`;
+    this.showToast(label);
   }
 
   onContinueNextRound(): void {
